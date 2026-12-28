@@ -28,8 +28,8 @@ class SmsImporter {
 
   static Future<SmsImporter> open() async {
     final db = await AppDatabase.open();
-    await db.db.execute('CREATE TABLE IF NOT EXISTS senders '
-        '(address TEXT PRIMARY KEY, format TEXT NOT NULL)');
+    await db.db.execute(
+    'CREATE TABLE IF NOT EXISTS meta (parser_version INTEGER)');
     return SmsImporter(db);
   }
 
@@ -42,6 +42,7 @@ class SmsImporter {
     await db.db.insert(
         'senders', {'address': address.trim().toUpperCase(), 'format': format},
         conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.db.delete('meta');    
   }
 
   Future<void> handle(SmsMessage m, Map<String, String> chosen) async {
@@ -87,13 +88,22 @@ class SmsImporter {
     for (final m in messages) {
       await handle(m, chosen);
     }
+    const version = 2;
+    final meta = await db.db.query('meta');
+    final outdated = meta.isEmpty || meta.first['parser_version'] != version;
     final waiting = await db.db.query('raw_messages',
-        where: "status IN ('pending','needs_review')");
+        where: outdated
+           ? "status IN ('pending','needs_review')"
+           : "status = 'pending'");
     for (final r in waiting) {
       final format = chosen[(r['sender'] as String).toUpperCase()];
       if (format == null) continue;
       await _process(r['id'] as int, format, r['body'] as String,
           DateTime.fromMillisecondsSinceEpoch(r['received_at'] as int));
+    }
+    if (outdated) {
+      await db.db.delete('meta');
+      await db.db.insert('meta', {'parser_version': version});
     }
   }
 }

@@ -1,5 +1,6 @@
 import '../models/parsed_txn.dart';
 import 'sms_parser.dart';
+import 'cbe_old.dart';
 
 class CbeParser implements SmsParser {
   static const _money = r'ETB ([\d,]+\.\d{2})';
@@ -20,6 +21,8 @@ class CbeParser implements SmsParser {
   @override
   ParseResult parse(String body, DateTime receivedAt) {
     final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final old = parseCbeOld(text);
+    if (old != null) return old;
     final balance = _balance.firstMatch(text);
     final reference = _reference.firstMatch(text)?.group(1);
 

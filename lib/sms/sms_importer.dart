@@ -1,0 +1,99 @@
+import 'dart:ui' show DartPluginRegistrant;
+
+import 'package:another_telephony/telephony.dart';
+import 'package:flutter/widgets.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../db/app_database.dart';
+import '../parsers/cbe_parser.dart';
+import '../parsers/sms_parser.dart';
+import '../parsers/telebirr_parser.dart';
+
+@pragma('vm:entry-point')
+Future<void> onBackgroundSms(SmsMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  final importer = await SmsImporter.open();
+  await importer.handle(message, await importer.senders());
+}
+
+class SmsImporter {
+  SmsImporter(this.db);
+
+  final AppDatabase db;
+  static final _parsers = <String, SmsParser>{
+    'CBE': CbeParser(),
+    'Telebirr': TelebirrParser(),
+  };
+
+  static Future<SmsImporter> open() async {
+    final db = await AppDatabase.open();
+    await db.db.execute('CREATE TABLE IF NOT EXISTS senders '
+        '(address TEXT PRIMARY KEY, format TEXT NOT NULL)');
+    return SmsImporter(db);
+  }
+
+  Future<Map<String, String>> senders() async => {
+        for (final r in await db.db.query('senders'))
+          r['address'] as String: r['format'] as String,
+      };
+
+  Future<void> addSender(String address, String format) async {
+    await db.db.insert(
+        'senders', {'address': address.trim().toUpperCase(), 'format': format},
+        conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> handle(SmsMessage m, Map<String, String> chosen) async {
+    final sender = m.address?.trim() ?? '';
+    final body = m.body ?? '';
+    final format = chosen[sender.toUpperCase()];
+    if (format == null || body.isEmpty) return;
+    final time = m.date == null
+        ? DateTime.now()
+        : DateTime.fromMillisecondsSinceEpoch(m.date!);
+    final id = await db.addRawMessage(
+        sender: sender, body: body, receivedAt: time);
+    if (id != null) await _process(id, format, body, time);
+  }
+
+  Future<void> _process(
+      int id, String format, String body, DateTime time) async {
+    try {
+      final result = _parsers[format]?.parse(body, time) ??
+          (RegExp(r'\bOTP\b', caseSensitive: false).hasMatch(body)
+              ? const Ignored()
+              : const NeedsReview('No parser for this sender yet'));
+      switch (result) {
+        case Parsed(:final txn):
+          await db.saveParsed(id, txn);
+        case Ignored():
+          await db.markStatus(id, 'ignored');
+        case NeedsReview(:final reason):
+          await db.markStatus(id, 'needs_review', reason);
+      }
+    } catch (e) {
+      await db.markStatus(id, 'needs_review', '$e');
+    }
+  }
+
+  Future<void> sync() async {
+    final chosen = await senders();
+    if (chosen.isEmpty) return;
+    final messages = await Telephony.instance.getInboxSms(
+      columns: [SmsColumn.ADDRESS, SmsColumn.BODY, SmsColumn.DATE],
+      sortOrder: [OrderBy(SmsColumn.DATE, sort: Sort.ASC)],
+    );
+    for (final m in messages) {
+      await handle(m, chosen);
+    }
+    final waiting = await db.db.query('raw_messages',
+        where: "status IN ('pending','needs_review')");
+    for (final r in waiting) {
+      final format = chosen[(r['sender'] as String).toUpperCase()];
+      if (format == null) continue;
+      await _process(r['id'] as int, format, r['body'] as String,
+          DateTime.fromMillisecondsSinceEpoch(r['received_at'] as int));
+    }
+  }
+}

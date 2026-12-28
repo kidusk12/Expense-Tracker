@@ -1,6 +1,6 @@
 import 'package:another_telephony/telephony.dart';
 import 'package:flutter/material.dart';
-
+import 'review_screen.dart';
 import 'sms/sms_importer.dart';
 
 void main() => runApp(const MaterialApp(
@@ -184,16 +184,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               trailing: Text('ETB ${money(a['balance_cents'])}'),
             ),
           if (review.isNotEmpty)
-            ExpansionTile(
+            ListTile(
               title: Text('Needs review (${review.length})'),
-              children: [
-                for (final r in review)
-                  ListTile(
-                    title: Text(r['body'] as String),
-                    subtitle: Text('${r['error']}'),
-                  ),
-              ],
-            ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => ReviewScreen(review))),
+          ),
           const Divider(),
           for (final t in txns)
             ListTile(

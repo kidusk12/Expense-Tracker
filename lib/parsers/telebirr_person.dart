@@ -2,7 +2,7 @@ import '../models/parsed_txn.dart';
 import 'sms_parser.dart';
 
 final _received = RegExp(r'You have received ETB ?([\d,]+\.\d{2}) from '
-    r'(.+?) ?\((\d{4}\*+\d{4})\).*? on (\d{2})/(\d{2})/(\d{4}) '
+    r'(.+?) ?\( ?([\d*]+)\).*? on (\d{2})/(\d{2})/(\d{4}) '
     r'(\d{2}):(\d{2}):(\d{2})\. Your transaction number is ([A-Z0-9]+)\.'
     r'.*?balance is ETB ?([\d,]+\.\d{2})');
 

@@ -61,10 +61,12 @@ class SmsImporter {
   Future<void> _process(
       int id, String format, String body, DateTime time) async {
     try {
-      final result = _parsers[format]?.parse(body, time) ??
-          (RegExp(r'\bOTP\b', caseSensitive: false).hasMatch(body)
-              ? const Ignored()
-              : const NeedsReview('No parser for this sender yet'));
+      final isCode = RegExp(r'verification code|\bOTP\b', caseSensitive: false)
+          .hasMatch(body);
+      final result = isCode
+        ? const Ignored()
+        : _parsers[format]?.parse(body, time) ??
+            const NeedsReview('No parser for this sender yet');
       switch (result) {
         case Parsed(:final txn):
           await db.saveParsed(id, txn);
@@ -88,7 +90,7 @@ class SmsImporter {
     for (final m in messages) {
       await handle(m, chosen);
     }
-    const version = 4;
+    const version = 5;
     final meta = await db.db.query('meta');
     final outdated = meta.isEmpty || meta.first['parser_version'] != version;
     final waiting = await db.db.query('raw_messages',

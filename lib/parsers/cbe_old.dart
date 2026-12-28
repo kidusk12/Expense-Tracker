@@ -20,7 +20,8 @@ final _creditedRef = RegExp(
     'from (?<name>.+?), on $_date with Ref No (?<ref>[A-Z0-9]+)',
     caseSensitive: false);
 final _credited = RegExp(
-    'your Account $_account has been credited with $_amount',
+    'your Account $_account has been credited '
+    '(?:by (?<name>.+?) )?with $_amount',
     caseSensitive: false);
 final _total = RegExp('total of ETB ?$_number');
 final _including = RegExp(r'including Service charge ETB ?'

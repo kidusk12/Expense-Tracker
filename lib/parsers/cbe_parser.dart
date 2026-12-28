@@ -21,7 +21,7 @@ class CbeParser implements SmsParser {
   @override
   ParseResult parse(String body, DateTime receivedAt) {
     final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
-    final old = parseCbeOld(text);
+    final old = parseCbeOld(text, receivedAt);
     if (old != null) return old;
     final balance = _balance.firstMatch(text);
     final reference = _reference.firstMatch(text)?.group(1);

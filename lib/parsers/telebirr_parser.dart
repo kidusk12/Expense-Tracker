@@ -1,6 +1,7 @@
 import '../models/parsed_txn.dart';
 import 'sms_parser.dart';
 import 'telebirr_english.dart';
+import 'telebirr_person.dart';
 
 class TelebirrParser implements SmsParser {
   static const _money = r'([\d,]+\.\d{2}) ብር';
@@ -24,7 +25,7 @@ class TelebirrParser implements SmsParser {
   @override
   ParseResult parse(String body, DateTime receivedAt) {
     final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
-    final english = parseTelebirrEnglish(text);
+    final english = parseTelebirrEnglish(text) ?? parseTelebirrPerson(text);
     if (english != null) return english;
     final balance = _balance.firstMatch(text);
 

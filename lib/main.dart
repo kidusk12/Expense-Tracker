@@ -2,6 +2,8 @@ import 'package:another_telephony/telephony.dart';
 import 'package:flutter/material.dart';
 import 'review_screen.dart';
 import 'sms/sms_importer.dart';
+import 'matching/transfer_matcher.dart';
+import 'txn_tile.dart';
 
 void main() => runApp(const MaterialApp(
       title: 'Expense Tracker',
@@ -73,6 +75,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     setState(() => busy = true);
     try {
       await importer!.sync();
+      await matchTransfers(importer!.db);
       await load();
     } catch (e) {
       error = '$e';
@@ -84,8 +87,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     final db = importer!.db;
     final a = await db.accountBalances();
     final t = await db.db.rawQuery(
-        'SELECT t.*, a.provider, a.number FROM transactions t '
-        'JOIN accounts a ON a.id = t.account_id ORDER BY t.occurred_at DESC');
+    'SELECT t.*, a.provider, a.number, x.id AS transfer_id, '
+    'x.status AS transfer_status FROM transactions t '
+    'JOIN accounts a ON a.id = t.account_id '
+    "LEFT JOIN transfers x ON x.status != 'rejected' "
+    'AND (x.out_txn_id = t.id OR x.in_txn_id = t.id) '
+    'ORDER BY t.occurred_at DESC');
     final r = await db.reviewQueue();
     if (mounted) {
       setState(() {
@@ -191,15 +198,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                   MaterialPageRoute(builder: (_) => ReviewScreen(review))),
           ),
           const Divider(),
-          for (final t in txns)
-            ListTile(
-              title: Text(
-                  '${t['direction'] == 'incoming' ? '+' : '-'}'
-                  '${money(t['amount_cents'])}'),
-              subtitle: Text('${t['provider']} · fee ${money(t['fee_cents'])}\n'
-                  '${DateTime.fromMillisecondsSinceEpoch(t['occurred_at'] as int).toString().substring(0, 16)}'),
-              isThreeLine: true,
-            ),
+          for (final t in txns) TxnTile(t, importer!.db, refresh),
         ],
       ),
     );

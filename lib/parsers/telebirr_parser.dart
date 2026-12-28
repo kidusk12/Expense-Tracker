@@ -4,6 +4,7 @@ import 'telebirr_airtime.dart';
 import 'telebirr_english.dart';
 import 'telebirr_person.dart';
 import 'telebirr_bank.dart';
+import 'telebirr_merchant.dart';
 
 class TelebirrParser implements SmsParser {
   static const _money = r'([\d,]+\.\d{2}) ብር';
@@ -30,7 +31,8 @@ class TelebirrParser implements SmsParser {
     final english = parseTelebirrEnglish(text) ??
     parseTelebirrPerson(text) ??
     parseTelebirrAirtime(text) ??
-    parseTelebirrBank(text);
+    parseTelebirrBank(text) ??
+    parseTelebirrMerchant(text);
     if (english != null) return english;
     final balance = _balance.firstMatch(text);
 

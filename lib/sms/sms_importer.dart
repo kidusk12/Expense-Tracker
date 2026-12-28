@@ -88,7 +88,7 @@ class SmsImporter {
     for (final m in messages) {
       await handle(m, chosen);
     }
-    const version = 3;
+    const version = 4;
     final meta = await db.db.query('meta');
     final outdated = meta.isEmpty || meta.first['parser_version'] != version;
     final waiting = await db.db.query('raw_messages',

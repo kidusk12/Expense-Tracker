@@ -24,5 +24,6 @@ abstract class SmsParser {
 
 int toCents(String amount) {
   final parts = amount.replaceAll(',', '').split('.');
-  return int.parse(parts[0]) * 100 + int.parse(parts[1]);
+  final cents = parts.length > 1 ? parts[1].padRight(2, '0') : '0';
+  return int.parse(parts[0]) * 100 + int.parse(cents);
 }

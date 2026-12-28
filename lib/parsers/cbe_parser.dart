@@ -3,11 +3,11 @@ import 'sms_parser.dart';
 import 'cbe_old.dart';
 
 class CbeParser implements SmsParser {
-  static const _money = r'ETB ([\d,]+\.\d{2})';
+  static const _money = r'ETB ?(\d[\d,]*(?:\.\d{1,2})?)';
 
   static final _debit = RegExp(
-      'A debit transaction of $_money has occurred on your account '
-      r'\d\*+(\d{4})\.');
+    'A debit transaction of $_money\\.? has occurred on your account '
+    r'\d\*+(\d{4})\.');
   static final _credit = RegExp('You have received $_money from account '
       r'\d\*+(\d{4}) \((.+?)\) to your account \d\*+(\d{4})\.');
   static final _total = RegExp('with total of $_money');

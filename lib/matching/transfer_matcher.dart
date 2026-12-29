@@ -4,18 +4,22 @@ import '../db/app_database.dart';
 
 typedef TransferMatch = ({int out, int into, bool sure});
 
-final _bank = RegExp('Commercial Bank|ንግድ ባንክ', caseSensitive: false);
+const _names = {
+  'CBE': 'commercial bank|ንግድ ባንክ',
+  'Telebirr': 'telebirr|ቴሌብር',
+  'M-Pesa': 'pesa',
+  'Dashen': 'dashen',
+};
 
 bool _proof(Map<String, Object?> o, Map<String, Object?> i) {
-  final from = '${i['counterparty']}';
-  final to = '${o['counterparty']}';
-  return (i['provider'] == 'Telebirr' &&
-          o['provider'] == 'CBE' &&
-          _bank.hasMatch(from)) ||
-      (o['provider'] == 'Telebirr' &&
-          i['provider'] == 'CBE' &&
-          _bank.hasMatch(to)) ||
-      (o['provider'] == i['provider'] && from.contains('(${o['number']})'));
+  bool names(Object? text, Object? provider) =>
+      RegExp(_names[provider] ?? r'(?!)', caseSensitive: false)
+          .hasMatch('$text');
+  if (o['provider'] == i['provider']) {
+    return '${i['counterparty']}'.contains('(${o['number']})');
+  }
+  return names(i['counterparty'], o['provider']) ||
+      names(o['counterparty'], i['provider']);
 }
 
 List<TransferMatch> findTransfers(List<Map<String, Object?>> rows,
@@ -61,7 +65,7 @@ Future<void> matchTransfers(AppDatabase db) async {
   final rows = await db.db.rawQuery('''
     SELECT t.*, a.provider, a.number FROM transactions t
     JOIN accounts a ON a.id = t.account_id
-    WHERE t.manual_transfer = 0 AND t.id NOT IN (
+      WHERE t.manual_transfer = 0 AND a.number NOT IN ('2669', '7888') AND t.id NOT IN (
       SELECT out_txn_id FROM transfers WHERE status = 'confirmed'
       UNION SELECT in_txn_id FROM transfers WHERE status = 'confirmed')
   ''');

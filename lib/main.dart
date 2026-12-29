@@ -5,13 +5,15 @@ import 'sms/sms_importer.dart';
 import 'matching/transfer_matcher.dart';
 import 'txn_tile.dart';
 import 'summary.dart';
+import 'theme.dart';
 
-void main() => runApp(const MaterialApp(
+void main() => runApp(MaterialApp(
       title: 'Expense Tracker',
       debugShowCheckedModeBanner: false,
-      home: Home(),
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
+      home: const Home(),
     ));
-
 String money(Object? cents) {
   if (cents == null) return '?';
   final c = cents as int;
@@ -44,9 +46,15 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     super.dispose();
   }
 
+    bool away = false;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) refresh();
+    if (state == AppLifecycleState.paused) away = true;
+    if (state == AppLifecycleState.resumed && away) {
+      away = false;
+      refresh();
+    }
   }
 
   Future<void> start() async {
@@ -97,77 +105,16 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     'AND (x.out_txn_id = t.id OR x.in_txn_id = t.id) '
     'ORDER BY t.occurred_at DESC');
     final r = await db.reviewQueue();
+    const notMine = {'2669', '7888'};
     if (mounted) {
       setState(() {
-        accounts = a;
-        txns = t;
+        accounts = a.where((x) => !notMine.contains(x['number'])).toList();
+        txns = t.where((x) => !notMine.contains(x['number'])).toList();
         review = r;
       });
     }
   }
 
-  Future<void> addSender() async {
-    if (importer == null) return;
-    final messages =
-        await Telephony.instance.getInboxSms(columns: [SmsColumn.ADDRESS]);
-    final names = messages.map((m) => m.address).whereType<String>().toSet()
-        .toList()
-      ..sort();
-    if (!mounted) return;
-    var typed = '';
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => StatefulBuilder(builder: (context, update) {
-        final shown = names
-            .where((n) => n.toLowerCase().contains(typed.toLowerCase()))
-            .toList();
-        return AlertDialog(
-          title: const Text('Choose sender'),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: Column(children: [
-              TextField(
-                decoration:
-                    const InputDecoration(hintText: 'Search or type a name'),
-                onChanged: (v) => update(() => typed = v),
-              ),
-              Expanded(
-                child: ListView(children: [
-                  if (typed.trim().isNotEmpty)
-                    ListTile(
-                      title: Text('Use "$typed"'),
-                      onTap: () => Navigator.pop(context, typed),
-                    ),
-                  for (final n in shown)
-                    ListTile(
-                      title: Text(n),
-                      onTap: () => Navigator.pop(context, n),
-                    ),
-                ]),
-              ),
-            ]),
-          ),
-        );
-      }),
-    );
-    if (name == null || !mounted) return;
-    final format = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text('What is "$name"?'),
-        children: [
-          for (final f in ['CBE', 'Telebirr', 'Other'])
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, f),
-              child: Text(f),
-            ),
-        ],
-      ),
-    );
-    if (format == null) return;
-    await importer!.addSender(name, format);
-    await refresh();
-  }
   int tab = 0;
 
   @override
@@ -211,10 +158,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         if (error != null && db != null) Text(error!),
         Expanded(child: body),
       ]),
-      floatingActionButton: tab == 2
-          ? FloatingActionButton.extended(
-              onPressed: addSender, label: const Text('Add sender'))
-          : null,
+    
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),

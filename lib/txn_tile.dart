@@ -93,27 +93,34 @@ class TxnTile extends StatelessWidget {
       ),
     );
   }
-
-  @override
+    @override
   Widget build(BuildContext context) {
+    final incoming = t['direction'] == 'incoming';
     final status = t['transfer_status'];
-    final label = t['manual_transfer'] == 1
-        ? 'Own money'
-        : status == 'confirmed'
-            ? 'Transfer'
-            : status == 'suggested'
-                ? 'Transfer?'
-                : '${t['category'] ?? 'Add category'}';
-    final time =
-        DateTime.fromMillisecondsSinceEpoch(t['occurred_at'] as int);
+    final transfer = status == 'confirmed' || t['manual_transfer'] == 1;
+    final label = transfer
+        ? 'Transfer'
+        : status == 'suggested'
+            ? 'Transfer?'
+            : '${t['category'] ?? 'Add category'}';
+    final time = DateTime.fromMillisecondsSinceEpoch(t['occurred_at'] as int);
+    final fee = t['fee_cents'] as int;
     return ListTile(
-      title: Text('${t['direction'] == 'incoming' ? '+' : '-'}'
-          '${money(t['amount_cents'])}'),
-      subtitle: Text('${t['provider']} ${t['number']} · '
-          'fee ${money(t['fee_cents'])}\n'
-          '${time.toString().substring(0, 16)}'),
-      isThreeLine: true,
-      trailing: Text(label),
+      leading: CircleAvatar(
+          child: Icon(transfer
+              ? Icons.swap_horiz
+              : incoming
+                  ? Icons.south_west
+                  : Icons.north_east)),
+      title: Text('${t['counterparty'] ?? t['provider']}',
+          maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text('${time.day}/${time.month}/${time.year} · $label'
+          '${fee > 0 ? '\nFee ${money(fee)}' : ''}'),
+      trailing: Text('${incoming ? '+' : '-'}${money(t['amount_cents'])}',
+          style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: incoming && !transfer ? const Color(0xFF2BB58A) : null)),
       onTap: () => edit(context),
     );
   }

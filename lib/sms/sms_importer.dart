@@ -1,13 +1,14 @@
 import 'dart:ui' show DartPluginRegistrant;
-
 import 'package:another_telephony/telephony.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sqflite/sqflite.dart';
-
 import '../db/app_database.dart';
 import '../parsers/cbe_parser.dart';
 import '../parsers/sms_parser.dart';
 import '../parsers/telebirr_parser.dart';
+import '../parsers/dashen_parser.dart';
+import '../parsers/mpesa_parser.dart';
+
 
 @pragma('vm:entry-point')
 Future<void> onBackgroundSms(SmsMessage message) async {
@@ -24,6 +25,8 @@ class SmsImporter {
   static final _parsers = <String, SmsParser>{
     'CBE': CbeParser(),
     'Telebirr': TelebirrParser(),
+    'Dashen': DashenParser(),
+    'M-Pesa': MpesaParser(),
   };
 
   static Future<SmsImporter> open() async {
@@ -33,10 +36,12 @@ class SmsImporter {
     return SmsImporter(db);
   }
 
-  Future<Map<String, String>> senders() async => {
-        for (final r in await db.db.query('senders'))
-          r['address'] as String: r['format'] as String,
-      };
+  Future<Map<String, String>> senders() async => const {
+      'CBE': 'CBE',
+      '127': 'Telebirr',
+      'MPESA': 'M-Pesa',
+      'DASHENBANK': 'Dashen',
+    };
 
   Future<void> addSender(String address, String format) async {
     await db.db.insert(
@@ -80,23 +85,29 @@ class SmsImporter {
     }
   }
 
-  Future<void> sync() async {
+   Future<void> sync() async {
     final chosen = await senders();
     if (chosen.isEmpty) return;
+    const version = 7;
+    final meta = await db.db.query('meta');
+    final outdated =
+        meta.isEmpty || meta.first['parser_version'] != version;
+    final last = (await db.db.rawQuery(
+            'SELECT MAX(received_at) AS t FROM raw_messages'))
+        .first['t'] as int?;
+    final since = outdated || last == null ? 0 : last - 172800000;
     final messages = await Telephony.instance.getInboxSms(
       columns: [SmsColumn.ADDRESS, SmsColumn.BODY, SmsColumn.DATE],
       sortOrder: [OrderBy(SmsColumn.DATE, sort: Sort.ASC)],
     );
     for (final m in messages) {
+      if ((m.date ?? since) < since) continue;
       await handle(m, chosen);
     }
-    const version = 6;
-    final meta = await db.db.query('meta');
-    final outdated = meta.isEmpty || meta.first['parser_version'] != version;
     final waiting = await db.db.query('raw_messages',
         where: outdated
-           ? "status IN ('pending','needs_review')"
-           : "status = 'pending'");
+            ? "status IN ('pending','needs_review')"
+            : "status = 'pending'");
     for (final r in waiting) {
       final format = chosen[(r['sender'] as String).toUpperCase()];
       if (format == null) continue;

@@ -3,9 +3,11 @@ import 'sms_parser.dart';
 
 const _money = r'ETB ?([\d,]+\.\d{2})';
 
-final _paid = RegExp('You have paid $_money for (?:goods|fuel) purchased '
-    r'from \d+ ?- ?(.+?)(?: for plate number \S+)? on '
-    r'(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2}):(\d{2})');
+final _paid = RegExp(
+    'You have paid $_money for (?:goods purchased|fuel purchased|service fee) '
+    r'(?:from|to) \d+ ?- ?(.+?)(?: for plate number \S+)? on '
+    r'(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2}):(\d{2})',
+    caseSensitive: false);
 final _reference = RegExp(r'transaction number is ([A-Z0-9]+)');
 final _balance = RegExp('balance is $_money');
 final _fee = RegExp('service fee is $_money');

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'main.dart' show money;
+import 'account_graph.dart';
 
 typedef Summary = ({int income, int expenses, Map<String, int> byCategory});
 
@@ -136,6 +137,7 @@ class _SummaryViewState extends State<SummaryView> {
           title: Text(list[i].key),
           trailing: Text('ETB ${money(list[i].value)}'),
         ),
+        AccountGraph(widget.txns, from, to),
     ]);
   }
 }

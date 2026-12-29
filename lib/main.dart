@@ -6,13 +6,14 @@ import 'matching/transfer_matcher.dart';
 import 'txn_tile.dart';
 import 'summary.dart';
 import 'theme.dart';
+import 'splash.dart';
 
 void main() => runApp(MaterialApp(
       title: 'Expense Tracker',
       debugShowCheckedModeBanner: false,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
-      home: const Home(),
+      home: const Splash(child: Home()),
     ));
 String money(Object? cents) {
   if (cents == null) return '?';
@@ -37,7 +38,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    start();
+    start().whenComplete(() => appReady.value = true);
   }
 
   @override
@@ -148,7 +149,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Expense Tracker'),
+        title: logoTitle('Expense Tracker'),
         actions: [
           IconButton(onPressed: refresh, icon: const Icon(Icons.refresh)),
         ],

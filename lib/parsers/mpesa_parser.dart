@@ -14,6 +14,7 @@ class MpesaParser implements SmsParser {
   ParseResult parse(String body, DateTime receivedAt) {
     final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (text.contains('ተመላሽ ገንዘብ')) return const Ignored();
+    if (text.contains('ሽልማት አካውንት')) return const Ignored();
     final bought = _bought.firstMatch(text);
     final match = bought ?? _received.firstMatch(text);
     if (match == null) {

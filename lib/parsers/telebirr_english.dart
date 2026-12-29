@@ -7,7 +7,7 @@ const _time = r'(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2}):(\d{2})';
 final _package = RegExp('You have paid $_money for package (.+?) '
     'purchase made for .+? on $_time');
 final _transfer = RegExp('You have transferred $_money to (.+?) '
-    r'\((\d{4}\*+\d{4})\) on '
+    r'\(([\d*]+)\) on '
     '$_time');
 final _received = RegExp('You have received $_money '
     r'by transaction number ([A-Z0-9]+) on '

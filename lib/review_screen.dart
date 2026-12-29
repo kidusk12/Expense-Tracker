@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'splash.dart';
 
 String shape(String body) => body
     .replaceAll(RegExp(r'https?://\S+'), '')
@@ -27,7 +28,7 @@ class ReviewScreen extends StatelessWidget {
     final sorted = groups.values.toList()
       ..sort((a, b) => b.length.compareTo(a.length));
     return Scaffold(
-      appBar: AppBar(title: Text('${sorted.length} groups')),
+      appBar: AppBar(title: logoTitle('${sorted.length} groups')),
       body: ListView.separated(
         itemCount: sorted.length,
         separatorBuilder: (_, _) => const Divider(),

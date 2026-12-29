@@ -55,7 +55,9 @@ ParseResult? parseCbeOld(String text, DateTime receivedAt) {
       fee = toCents(included.group(1)!) + toCents(included.group(2)!);
       amount -= fee;
     } else {
-      return const NeedsReview('Missing total');
+      if (text.contains('Service charge')) {
+        return const NeedsReview('Missing total');
+      }
     }
     if (fee < 0 || amount < 0) return const NeedsReview('Amounts do not add up');
   }

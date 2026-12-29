@@ -5,10 +5,10 @@ import '../db/app_database.dart';
 typedef TransferMatch = ({int out, int into, bool sure});
 
 const _names = {
-  'CBE': 'commercial bank|ንግድ ባንክ',
-  'Telebirr': 'telebirr|ቴሌብር',
-  'M-Pesa': 'pesa',
-  'Dashen': 'dashen',
+  'CBE': r'commercial bank|ንግድ ባንክ|\(CBE\)',
+  'Telebirr': r'telebirr|ቴሌብር',
+  'M-Pesa': r'pesa',
+  'Dashen': r'dashen',
 };
 
 bool _proof(Map<String, Object?> o, Map<String, Object?> i) {

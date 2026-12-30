@@ -137,17 +137,17 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           icon: Icon(shown ? Icons.visibility : Icons.visibility_off),
         ),
       ),
-      for (final a in accounts)
-        ListTile(
-          title: Text('${a['provider']} ${a['number']}'),
-          trailing: Text(hide(a['balance_cents'])),
-        ),
       ListTile(
         tileColor: Theme.of(context).colorScheme.primaryContainer,
         title: const Text('Total money'),
         trailing:
             Text(hide(total), style: Theme.of(context).textTheme.titleLarge),
       ),
+      for (final a in accounts)
+        ListTile(
+          title: Text('${a['provider']} ${a['number']}'),
+          trailing: Text(hide(a['balance_cents'])),
+        ),
       if (review.isNotEmpty)
         ListTile(
           title: Text('Needs review (${review.length})'),
@@ -166,7 +166,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       body = Center(child: Text(error ?? 'Loading…'));
     } else {
       body = switch (tab) {
-        0 => SummaryView(txns),
+        0 => SummaryView(txns, db),
         1 => TransactionsView(txns, db, load),
         2 => accountsView(),
         _ => PlanView(txns, db),

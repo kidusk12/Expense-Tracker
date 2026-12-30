@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'db/app_database.dart';
+import 'summary.dart' show isTransfer;
 import 'txn_tile.dart';
 
-typedef Row_ = Map<String, Object?>;
+typedef Txn = Map<String, Object?>;
 
 /// Stable merge sort, O(n log n).
-List<Row_> mergeSort(List<Row_> list, int Function(Row_, Row_) compare) {
+List<Txn> mergeSort(List<Txn> list, int Function(Txn, Txn) compare) {
   if (list.length < 2) return list;
   final middle = list.length ~/ 2;
   final a = mergeSort(list.sublist(0, middle), compare);
@@ -23,7 +24,7 @@ List<Row_> mergeSort(List<Row_> list, int Function(Row_, Row_) compare) {
 class TransactionsView extends StatefulWidget {
   const TransactionsView(this.txns, this.db, this.onChanged, {super.key});
 
-  final List<Row_> txns;
+  final List<Txn> txns;
   final AppDatabase db;
   final Future<void> Function() onChanged;
 
@@ -32,47 +33,75 @@ class TransactionsView extends StatefulWidget {
 }
 
 class _TransactionsViewState extends State<TransactionsView> {
-  String query = '', order = 'Newest';
+  static const all = 'All accounts';
+  String query = '', order = 'Newest', account = all, type = 'All';
 
-  int compare(Row_ a, Row_ b) {
+  String name(Txn t) => '${t['provider']} ${t['number']}';
+
+  String kind(Txn t) => isTransfer(t)
+      ? 'Transfer'
+      : t['direction'] == 'incoming'
+          ? 'Income'
+          : 'Expense';
+
+  int compare(Txn a, Txn b) {
     final key = order == 'Newest' || order == 'Oldest'
         ? 'occurred_at'
         : 'amount_cents';
-    final up = order == 'Oldest' || order == 'Smallest';
     final result = (a[key] as int).compareTo(b[key] as int);
-    return up ? result : -result;
+    return order == 'Oldest' || order == 'Smallest' ? result : -result;
   }
+
+  Widget pick(
+          String value, List<String> options, void Function(String) set) =>
+      DropdownButton<String>(
+        value: value,
+        items: [
+          for (final o in options)
+            DropdownMenuItem(value: o, child: Text(o)),
+        ],
+        onChanged: (v) => setState(() => set(v!)),
+      );
 
   @override
   Widget build(BuildContext context) {
     final q = query.toLowerCase();
-    // Linear search: text can match anywhere, so binary search won't work.
     final found = widget.txns.where((t) =>
-        '${t['counterparty']} ${t['category']} ${t['provider']} '
+        (account == all || name(t) == account) &&
+        (type == 'All' || kind(t) == type) &&
+        '${t['counterparty']} ${t['category']} ${name(t)} '
                 '${(t['amount_cents'] as int) / 100}'
             .toLowerCase()
             .contains(q));
     final rows = mergeSort(found.toList(), compare);
+    final accounts = {all, account, for (final t in widget.txns) name(t)};
     return Column(children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(children: [
-          Expanded(
-            child: TextField(
-              decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search), hintText: 'Search'),
-              onChanged: (v) => setState(() => query = v),
-            ),
+        child: Column(children: [
+          TextField(
+            decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search), hintText: 'Search'),
+            onChanged: (v) => setState(() => query = v),
           ),
-          const SizedBox(width: 12),
-          DropdownButton<String>(
-            value: order,
-            items: [
-              for (final o in ['Newest', 'Oldest', 'Largest', 'Smallest'])
-                DropdownMenuItem(value: o, child: Text(o)),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              for (final s in ['All', 'Income', 'Expense', 'Transfer'])
+                ButtonSegment(
+                    value: s, label: FittedBox(child: Text(s))),
             ],
-            onChanged: (v) => setState(() => order = v!),
+            selected: {type},
+            onSelectionChanged: (v) => setState(() => type = v.first),
           ),
+          Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                pick(account, accounts.toList(), (v) => account = v),
+                pick(order, ['Newest', 'Oldest', 'Largest', 'Smallest'],
+                    (v) => order = v),
+              ]),
         ]),
       ),
       Expanded(

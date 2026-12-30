@@ -93,7 +93,8 @@ class TxnTile extends StatelessWidget {
       ),
     );
   }
-    @override
+
+  @override
   Widget build(BuildContext context) {
     final incoming = t['direction'] == 'incoming';
     final status = t['transfer_status'];
@@ -103,24 +104,32 @@ class TxnTile extends StatelessWidget {
         : status == 'suggested'
             ? 'Transfer?'
             : '${t['category'] ?? 'Add category'}';
-    final time = DateTime.fromMillisecondsSinceEpoch(t['occurred_at'] as int);
+    final time =
+        DateTime.fromMillisecondsSinceEpoch(t['occurred_at'] as int);
     final fee = t['fee_cents'] as int;
+    final color = transfer
+        ? Theme.of(context).colorScheme.onSurface
+        : incoming
+            ? const Color(0xFF2BB58A)
+            : const Color(0xFFE5484D);
     return ListTile(
       leading: CircleAvatar(
-          child: Icon(transfer
+        child: Icon(
+          transfer
               ? Icons.swap_horiz
               : incoming
                   ? Icons.south_west
-                  : Icons.north_east)),
+                  : Icons.north_east,
+          color: color,
+        ),
+      ),
       title: Text('${t['counterparty'] ?? t['provider']}',
           maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text('${time.day}/${time.month}/${time.year} · $label'
           '${fee > 0 ? '\nFee ${money(fee)}' : ''}'),
       trailing: Text('${incoming ? '+' : '-'}${money(t['amount_cents'])}',
           style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: incoming && !transfer ? const Color(0xFF2BB58A) : null)),
+              fontSize: 16, fontWeight: FontWeight.bold, color: color)),
       onTap: () => edit(context),
     );
   }

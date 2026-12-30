@@ -1,17 +1,39 @@
-# expense_tracker
+# Expense Tracker
 
-A new Flutter project.
+An offline Android app, built with Flutter, that turns bank and mobile money SMS into a picture of your spending. It supports CBE, Telebirr, M-Pesa and Dashen Bank.
 
-## Getting Started
+<p>
+  <img src="screenshots/splash.gif" width="200" alt="Liquid fill loading animation">
+  <img src="screenshots/lock.png" width="200" alt="App lock">
+  <img src="screenshots/summary.png" width="200" alt="Weekly summary">
+</p>
+<p>
+  <img src="screenshots/history.png" width="200" alt="Transaction history">
+  <img src="screenshots/accounts.png" width="200" alt="Accounts with hidden balances">
+  <img src="screenshots/plan.png" width="200" alt="Weekly budgets">
+</p>
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- Imports past SMS and picks up new ones
+- Detects transfers between your own accounts
+- Daily, weekly and monthly summaries with charts
+- Editable categories, weekly budgets and planned payments
+- Search, filters and sorting (merge sort)
+- Fingerprint or PIN lock, with balances hidden by default
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Privacy
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+All data stays on the phone in a local SQLite database. The release build has no internet permission.
+
+## Limitations
+
+Banks change their SMS wording. Messages the app cannot read are listed under "Needs review", so totals may be incomplete.
+
+## Build
+
+    flutter pub get
+    flutter test
+    flutter build apk --release
+
+*Screenshots use sample data.*

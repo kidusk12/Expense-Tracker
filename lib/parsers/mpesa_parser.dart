@@ -3,7 +3,7 @@ import 'sms_parser.dart';
 
 class MpesaParser implements SmsParser {
   static const _money = r'(\d[\d,]*(?:\.\d{1,2})?)';
-  static final _bought = RegExp('የ ?$_money ብር .*?ጥቅል .*?ላይ ገዝተዋል');
+  static final _bought = RegExp('የ ?$_money ብር .*?ጥቅል .*ላይ ?ገዝተዋል');
   static final _received =
       RegExp('$_money ብር ከ ?(.+?) በ ?\\d{1,2}/.*?ላይ ተቀብለዋል');
   static final _reference = RegExp(r'መለያ ቁጥር ([A-Z0-9]+)');
@@ -14,6 +14,7 @@ class MpesaParser implements SmsParser {
   ParseResult parse(String body, DateTime receivedAt) {
     final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (text.contains('ተመላሽ ገንዘብ')) return const Ignored();
+    if (text.contains('ማስተናገድ አልቻለም')) return const Ignored();
     if (text.contains('ሽልማት አካውንት')) return const Ignored();
     final bought = _bought.firstMatch(text);
     final match = bought ?? _received.firstMatch(text);

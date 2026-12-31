@@ -9,7 +9,7 @@ final _credited =
 final _paid = RegExp('$_n ብር ከፍለዋል');
 final _date = RegExp(r'(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2}):(\d{2})');
 final _ref = RegExp(r'(?:transaction number is|ቁጥርዎ) +([A-Z0-9]+)');
-final _balance = RegExp('(?:balance is ETB ?|ቀሪ ሂሳብ )$_n');
+final _balance = RegExp('(?:balance is ETB ?|ቀሪ ?ሂሳብ )$_n');
 
 ParseResult? parseTelebirrMore(String text, DateTime receivedAt) {
   if (_skip.hasMatch(text)) return const Ignored();

@@ -13,7 +13,8 @@ final _transferred = RegExp('You have successfully transferred $_amount '
     'from account $_account to account '
     r'\d\*+\d{4} \((?<name>.+?)\)');
 final _debited = RegExp(
-    'your Account $_account has been debited with $_amount',
+    'your Account $_account has been debited '
+    '(?:for (?<name>.+?) )?with $_amount',
     caseSensitive: false);
 final _creditedRef = RegExp(
     'your Account $_account has been credited with $_amount '
@@ -24,9 +25,9 @@ final _credited = RegExp(
     '(?:by (?<name>.+?) )?with $_amount',
     caseSensitive: false);
 final _total = RegExp('total of ETB ?$_number');
-final _including = RegExp(r'including Service charge ETB ?'
+final _including = RegExp(r'including Service charge (?:ETB ?)?'
     '$_number'
-    r' and VAT ?\(\d+%\) (?:of )?ETB ?'
+    r' and VAT ?\(\d+%\) (?:of )?(?:ETB ?)?'
     '$_number');
 final _balance =
     RegExp('current balance is ETB ?$_number', caseSensitive: false);

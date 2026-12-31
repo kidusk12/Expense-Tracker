@@ -5,7 +5,7 @@ const _money = r'ETB ?([\d,]+\.\d{2})';
 const _time = r'(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2}):(\d{2})';
 
 final _package = RegExp('You have paid $_money for package (.+?) '
-    'purchase made for .+? on $_time');
+    'purchase made for .*?on $_time');
 final _transfer = RegExp('You have transferred $_money to (.+?) '
     r'\(([\d*]+)\) on '
     '$_time');
@@ -14,7 +14,8 @@ final _received = RegExp('You have received $_money '
     r'(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) '
     r'from (.+?) to your telebirr Account');
 final _reference = RegExp(r'transaction number is ([A-Z0-9]+)');
-final _fee = RegExp('service fee is $_money');
+final _fee = RegExp(
+    'service fee(?: ?\\(including \\d+% VAT\\))? is $_money');
 final _vat = RegExp('VAT on the service fee is $_money');
 final _balance = RegExp('balance is $_money');
 
@@ -36,10 +37,8 @@ ParseResult? parseTelebirrEnglish(String text) {
   if (transfer != null) {
     final service = _fee.firstMatch(text)?.group(1);
     final vat = _vat.firstMatch(text)?.group(1);
-    if (service == null || vat == null) {
-      return const NeedsReview('Missing fee');
-    }
-    fee = toCents(service) + toCents(vat);
+    if (service == null) return const NeedsReview('Missing fee');
+    fee = toCents(service) + (vat == null ? 0 : toCents(vat));
   }
 
   int n(int group) => int.parse(match.group(group)!);

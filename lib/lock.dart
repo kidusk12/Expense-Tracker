@@ -34,7 +34,7 @@ class _LockState extends State<Lock> with WidgetsBindingObserver {
     var ok = false;
     try {
       ok = !await auth.isDeviceSupported() ||
-          await auth.authenticate(localizedReason: 'Unlock Expense Tracker');
+          await auth.authenticate(localizedReason: 'Unlock Birrr');
     } catch (_) {}
     asking = false;
     if (ok && mounted) {

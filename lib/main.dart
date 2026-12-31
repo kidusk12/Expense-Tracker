@@ -12,7 +12,7 @@ import 'theme.dart';
 import 'transactions_view.dart';
 
 void main() => runApp(MaterialApp(
-      title: 'Expense Tracker',
+      title: 'Birrr',
       debugShowCheckedModeBanner: false,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
@@ -174,7 +174,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     }
     return Scaffold(
       appBar: AppBar(
-        title: logoTitle('Expense Tracker'),
+        title: logo(34),
         actions: [
           IconButton(onPressed: refresh, icon: const Icon(Icons.refresh)),
         ],

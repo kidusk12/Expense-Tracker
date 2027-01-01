@@ -118,5 +118,18 @@ class SmsImporter {
       await db.db.delete('meta');
       await db.db.insert('meta', {'parser_version': version});
     }
+        await db.db.rawDelete('''
+      DELETE FROM transactions WHERE id IN (
+        SELECT b.id FROM transactions a
+        JOIN transactions b
+          ON b.occurred_at BETWEEN a.occurred_at - 300000
+                               AND a.occurred_at + 300000
+        WHERE b.id > a.id
+          AND b.account_id = a.account_id
+          AND b.direction = a.direction
+          AND b.amount_cents = a.amount_cents
+          AND b.balance_cents = a.balance_cents
+      )
+    ''');
   }
 }

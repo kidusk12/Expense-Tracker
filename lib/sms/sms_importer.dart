@@ -88,7 +88,7 @@ class SmsImporter {
    Future<void> sync() async {
     final chosen = await senders();
     if (chosen.isEmpty) return;
-    const version = 10;
+    const version = 11;
     final meta = await db.db.query('meta');
     final outdated =
         meta.isEmpty || meta.first['parser_version'] != version;

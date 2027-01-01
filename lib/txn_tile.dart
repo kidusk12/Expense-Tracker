@@ -54,8 +54,10 @@ class TxnTile extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(
               16, 16, 16, 16 + MediaQuery.viewInsetsOf(sheet).bottom),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Wrap(spacing: 8, children: [
-              for (final c in categories)
+              Text('${t['provider']} ${t['number']} · ref ${t['reference']}\n'
+                '${DateTime.fromMillisecondsSinceEpoch(t['occurred_at'] as int)}'),
+                Wrap(spacing: 8, children: [
+                  for (final c in categories)
                 ChoiceChip(
                   label: Text('${c['name']}'),
                   selected: c['id'] == t['category_id'],

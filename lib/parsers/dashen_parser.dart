@@ -2,11 +2,12 @@ import '../models/parsed_txn.dart';
 import 'sms_parser.dart';
 
 class DashenParser implements SmsParser {
-  static final _txn = RegExp(
-    r"your account '\d+\*+(\d+)' (?:is|has been) "
-    r'(debited|credited) with ETB ?([\d,]+\.\d{2})(?: from (.+?))? on '
-    r'.+?current balance is ETB ?([\d,]+\.\d{2})',
-    caseSensitive: false);
+   static final _txn = RegExp(
+      r"your account '\d+\*+(\d+)' (?:is|has been) "
+      r'(debited|credited) with ETB ?([\d,]+\.\d{2})(?: from (.+?))? on '
+      r'.+?current balance ?is ETB ?([\d,]+\.\d{2})',
+      caseSensitive: false);
+      
   @override
   ParseResult parse(String body, DateTime receivedAt) {
     final text = body.replaceAll(RegExp(r'\s+'), ' ').trim();
